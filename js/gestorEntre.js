@@ -88,6 +88,37 @@ export class GestorEntrenamientos {
   }
 
   /**
+   * Calcula las estadisticas de los entrenamientos.
+   * @returns {Object|null} Objeto con la clase estadisticas o null si no hay entrenamientos
+   */
+  estadisticas() {
+    if (this._entrenamientos.length === 0) {
+      return null;
+    }
+
+    const distancias = this._entrenamientos.map((entrenamiento) => entrenamiento.distancia);
+
+    const total = distancias.reduce((suma, distancia) => suma + distancia, 0);
+
+    const media = total / distancias.length;
+
+    const maximo = distancias.reduce((mayor, distancia) =>
+      distancia > mayor ? distancia : mayor
+    , 0);
+
+    const carreras = this._entrenamientos.filter((entrenamiento) =>
+      entrenamiento.tipo === "correr"
+    ).length;
+
+    return {
+      total: total,
+      media: media,
+      maximo: maximo,
+      carreras: carreras
+    };
+  }
+
+  /**
    * Crea un estor a partir de los datos recibidos.
    * @param {Object[]} datos - Datos de los entrenamientos.
    * @returns {GestorEntrenamientos} Nuevo gestor.
@@ -102,5 +133,8 @@ export class GestorEntrenamientos {
 
     return new GestorEntrenamientos(entrenamientos);
   }
+
+
+
 
 }

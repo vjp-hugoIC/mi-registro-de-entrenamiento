@@ -1,6 +1,6 @@
 import { Entrenamiento } from "./entrenamiento.js";
 import { NOMBRE_APP, datosEntrenamientos, DIAS_RECIENTES } from "./datos.js";
-import { listarEntrenamientos, filtrarEntrenamientos, contarPorCategoria, estadisticas, ordenar, fechaLegible, diasDesde, } from "./logica.js";
+import { listarEntrenamientos, filtrarEntrenamientos, contarPorCategoria, ordenar, fechaLegible, diasDesde, } from "./logica.js";
 import { GestorEntrenamientos } from "./gestorEntre.js";
 
 /*Variables de estado */
@@ -54,23 +54,29 @@ function pintar(lista) {
 
 /*Funcion para pintar las estadisticas*/
 function pintarEstadisticas(lista) {
+    const panel = document.querySelector("#estadisticas");
 
-    const contenedorEstadisticas = document.querySelector("#estadisticas");
+    panel.replaceChildren(); //Vacia el panel
 
-    if (!contenedorEstadisticas) {
-        console.error("No se encontró el elemento con id 'estadisticas' en el HTML");
+    const datos = gestor.estadisticas();
+
+    if (datos === null) {
+        panel.textContent = "No hay entrenamientos disponibles";
         return;
     }
-    
-    const resultado = estadisticas(lista);
 
-    if (resultado === null) {
+    const lineas = [
+        `Distancia total: ${datos.total} m`,
+        `Distancia media: ${datos.media.toFixed(2)} m`,
+        `Distancia máxima: ${datos.maximo} m`,
+        `Número de carreras: ${datos.carreras}`
+    ];
 
-        contenedorEstadisticas.textContent = "No hay entrenamientos disponibles";
-        return
+    for (const linea of lineas) {
+        const li = document.createElement("li");
+        li.textContent = linea;
+        panel.append(li);
     }
-
-    contenedorEstadisticas.textContent = `Distancia total: ${resultado.total}m | Distancia media: ${resultado.media.toFixed(2)}m Distancia máxima: ${resultado.maximo}m`;
 }
 
 /*Funcion para pintar el resumen dinamico */
@@ -172,7 +178,7 @@ function configurarFormulario() {
         });
 
         gestor.añadir(nuevo);
-        pintarEstadisticas(gestor.listar());
+        pintarEstadisticas();
         actualizar();
         formAñadir.reset();
     });
@@ -191,5 +197,5 @@ contarPorCategoria(gestor.listar());
 
 criterio = leerCookie("orden") ?? "ninguno";
 configurarFormulario();
-pintarEstadisticas(gestor.listar());
+pintarEstadisticas();
 actualizar();

@@ -33,3 +33,11 @@ body {
     margin: 5px 0;
     font-size: 0.9rem;
 }
+
+.panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    list-style: none;
+    padding: 0;
+}
