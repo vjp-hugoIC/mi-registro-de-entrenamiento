@@ -40,13 +40,19 @@ export class GestorEntrenamientos {
    * @returns {number} Identificador que se le asigna al entrenamiento.
    */
   añadir(entrenamiento) {
+    /* Antes:
     let mayorId = 0;
 
-    for (const entrenamiento of this._entrenamientos) {
-      if (entrenamiento.id > mayorId) {
-        mayorId = entrenamiento.id;
-      }
+    for (const elemento of this._entrenamientos) {
+        if (elemento.id > mayorId) {
+            mayorId = elemento.id;
+        }
     }
+    */
+
+    const mayorId = this._entrenamientos.reduce((max, elemento) =>
+        Math.max(max, elemento.id), 0
+    );
 
     entrenamiento.id = mayorId + 1;
     this._entrenamientos.push(entrenamiento);
@@ -76,15 +82,22 @@ export class GestorEntrenamientos {
    * @returns {Entrenamiento[]} Entrenamientos que coinciden con el texto
    */
   buscar(texto) {
+
+    /* Antes:
     let resultado = [];
 
     for (const elemento of this._entrenamientos) {
-      if (elemento.tipo.toLowerCase().includes(texto.toLowerCase())) {
-        resultado.push(elemento);
-      }
+        if (elemento.tipo.toLowerCase().includes(texto.toLowerCase())) {
+            resultado.push(elemento);
+        }
     }
 
     return resultado;
+    */
+
+    return this._entrenamientos.filter((elemento) =>
+        elemento.tipo.toLowerCase().includes(texto.toLowerCase())
+    );
   }
 
   /**
@@ -124,12 +137,21 @@ export class GestorEntrenamientos {
    * @returns {GestorEntrenamientos} Nuevo gestor.
    */
   static desdeDatos(datos) {
+
+    /* Antes:
     let entrenamientos = [];
 
     for (const elemento of datos) {
-      let entrenamiento = new Entrenamiento(elemento);
-      entrenamientos.push(entrenamiento);
+        let entrenamiento = new Entrenamiento(elemento);
+        entrenamientos.push(entrenamiento);
     }
+
+    return new GestorEntrenamientos(entrenamientos);
+    */
+
+    const entrenamientos = datos.map((elemento) =>
+        new Entrenamiento(elemento)
+    );
 
     return new GestorEntrenamientos(entrenamientos);
   }
