@@ -204,12 +204,25 @@ function cargarUsuarios() {
 }
 
 /*Carga de datos desde JSON con fetch */
-fetch("datos/entrenamientos.json")
-    .then((respuesta) => respuesta.json())
-    .then((lista) => {
+async function cargarEntrenamientos() {
+    const respuesta = await fetch("datos/entrenamientos.json");
+
+    if(!respuesta.ok) {
+        throw new Error("Error " + respuesta.status);
+    }
+
+    return await respuesta.json();
+}
+
+async function iniciar() {
+    const estadoCarga = document.querySelector("#estadoCarga");
+    estadoCarga.textContent = "Cargando...";
+    
+    try {
+        const lista = await cargarEntrenamientos();
+
         gestor = GestorEntrenamientos.desdeDatos(lista);
 
-        /*Llamo a las funciones */
         console.log("Todos los entrenamientos");
         listarEntrenamientos(gestor.listar());
 
@@ -222,8 +235,18 @@ fetch("datos/entrenamientos.json")
 
         pintarEstadisticas();
         actualizar();
-    });
+
+        estadoCarga.textContent = "";
+
+    
+    } catch (error) {
+        estadoCarga.textContent = "No se pudieron cargar los entrenamientos";
+        console.error(error);
+    }
+    
+}
 
 criterio = leerCookie("orden") ?? "ninguno";
 configurarFormulario();
 cargarUsuarios();
+iniciar();
