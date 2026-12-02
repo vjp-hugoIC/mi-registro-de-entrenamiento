@@ -21,3 +21,16 @@ He creado la estructura del proyecto y el repositorio, he creado los entrenamien
 En esta sesión he creado el index.html con un header, con un titulo y un resumen, los controles, estadisticas y un contenedor para el listado y script con defer. El estilos.css enlazado en el head, he creado una funcion pintar(lista) que vacia el contenedor y crea una tarjeta por elemento con createElement,textContent y append. Las estadisticas se calculan con una funcion que devuelve un objeto y se escriben en la pagina.
 Se ha añadido un buscador que filtra mientras escribes sin distinguir mayusculas, botones para ordenar que ordena una copia y la original no cambia y un resumen de cuantos se estan mostrando a la vez que avisa si no encuentra nada.
 Una cookie que guarda el ultimo orden elegido, las fechas se guardan con formato "AAA-MM-DD" y se muestran con formato legible, tambien se puede ordenar por fecha y lo añadido el ultimo mes destacado, por ultimo un mini formulario con expresion regular.
+
+¿Qué se ha hecho en el sprint 2?
+He repartido la funcionalidad en diferentes modulos. 
+
+entrenamientos.js: Tiene una clase Entrenamiento que representa un entrenamiento individual, tiene sus atributos, un getter y setter para controlar la duracion y metodos para almacena los datos, controla que la duracion sea valida y para obtener informacion.
+
+gestorEntre.js: Este modulo se encarga de gestionar todos los entrenamientos, puede listar, añadir, eliminar, buscar y calcular estadisticas, representa todos como una coleccion a diferencia de entrenamientos.js que representa un unico entrenamiento, importamos la clase entrenamiento de entrenamientos.js para crear objetos de este tipo, incluye un metodo estatico desdeDatos() que crea los entrenamientos a partir de los datos que recibe.
+
+interfaz.js: Se encarga de modificar el HTML y mostrar la informacion en la pantalla, crea las tarjetas de los entrenamientos, actualiza las estadisticas y el resumen, gestiona el buscador, los botones de ordenar, el formulario, las cookies y la carga de datos con el fetch y async/await.
+
+logica.js: Tiene las funciones que trabajan con los entrenamientos para listar, filtrar segun la duracion y pulsaciones, contarlos por categoria, buscar por texto, aladirlos, eliminarlos, calcula estadisticas de distancia y fechas y por ultimo los dias transcurridos desde una fecha en concreto, hace todos los calculos necesarios.
+
+Los datos vienen del archivo JSON y de la API externa JSONPlaceholder para los usuarios.
