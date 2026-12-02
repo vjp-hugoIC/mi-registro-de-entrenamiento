@@ -1,18 +1,11 @@
 import { Entrenamiento } from "./entrenamiento.js";
-import { NOMBRE_APP, datosEntrenamientos, DIAS_RECIENTES } from "./datos.js";
 import { listarEntrenamientos, filtrarEntrenamientos, contarPorCategoria, ordenar, fechaLegible, diasDesde, } from "./logica.js";
 import { GestorEntrenamientos } from "./gestorEntre.js";
 
 /*Variables de estado */
 let textoBuscado = "";
 let criterio = "ninguno";
-
-
-//Creacion del array
-const gestor = GestorEntrenamientos.desdeDatos(datosEntrenamientos);
-
-console.log(`${NOMBRE_APP}: ${gestor.total} entrenamientos cargados`);
-console.table(gestor.listar());
+let gestor = null;
 
 /*Funcion para crear la tarjeta de un entrenamiento*/
 function crearTarjeta(elemento) {
@@ -32,7 +25,7 @@ function crearTarjeta(elemento) {
     fecha.classList.add("fecha");
     fecha.textContent = fechaLegible(elemento.fecha);
 
-    if (diasDesde(elemento.fecha) <= DIAS_RECIENTES) {
+    if (diasDesde(elemento.fecha) <= 30) {
         tarjeta.classList.add("reciente");
     }
 
@@ -93,6 +86,10 @@ function pintarResumen(mostrados) {
 
 /*Funcion que filtra. ordena y pinta */
 function actualizar() {
+    if (gestor === null) {
+        return;
+    }
+
     //Filtramos por texto usando la funcion buscarPorTexto
     let resultado = gestor.buscar(textoBuscado);
 
@@ -151,6 +148,10 @@ function configurarFormulario() {
 
     formAñadir.addEventListener("submit", (e) => { e.preventDefault();
 
+        if (gestor === null) {
+            return;
+        }
+
         const codigo = document.querySelector("#codigo").value.trim();
         const spanError = document.querySelector("#errorCodigo");
         const patronCodigo = /^(?:[1-9]\d{0,3})$/;
@@ -184,18 +185,27 @@ function configurarFormulario() {
     });
 }
 
-/*Llamo a las funciones */
-console.log("Todos los entrenamientos");
-listarEntrenamientos(gestor.listar());
 
-console.log("Cortos e intensos");
-const resultado = filtrarEntrenamientos(gestor.listar(), 60, 160);
-console.log(`Se han encontrado ${resultado} entrenamientos`);
+/*Carga de datos desde JSON con fetch */
+fetch("datos/entrenamientos.json")
+    .then((respuesta) => respuesta.json())
+    .then((lista) => {
+        gestor = GestorEntrenamientos.desdeDatos(lista);
 
-console.log("Entrenamientos por categorías");
-contarPorCategoria(gestor.listar());
+        /*Llamo a las funciones */
+        console.log("Todos los entrenamientos");
+        listarEntrenamientos(gestor.listar());
+
+        console.log("Cortos e intensos");
+        const resultado = filtrarEntrenamientos(gestor.listar(), 60, 160);
+        console.log(`Se han encontrado ${resultado} entrenamientos`);
+
+        console.log("Entrenamientos por categorías");
+        contarPorCategoria(gestor.listar());
+
+        pintarEstadisticas();
+        actualizar();
+    });
 
 criterio = leerCookie("orden") ?? "ninguno";
 configurarFormulario();
-pintarEstadisticas();
-actualizar();

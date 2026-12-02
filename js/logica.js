@@ -1,8 +1,6 @@
-import { TIEMPO_CORTO } from "./datos.js";
-
 export function listarEntrenamientos(lista) {
     for (const entrenamiento of lista) {
-        const etiqueta = entrenamiento.duracion <= TIEMPO_CORTO
+        const etiqueta = entrenamiento.duracion <= 30
             ? "corto" : "largo";
 
         console.log(`${entrenamiento.id}. ${entrenamiento.tipo}. ${etiqueta}`);
