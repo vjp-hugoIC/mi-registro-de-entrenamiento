@@ -185,6 +185,23 @@ function configurarFormulario() {
     });
 }
 
+/*Cargar los usuarios desde la API publica */
+function cargarUsuarios() {
+    const listaUsuarios = document.querySelector("#usuarios");
+    if (!listaUsuarios) return;
+
+    fetch("https://jsonplaceholder.typicode.com/users")
+        .then((respuesta) => respuesta.json())
+        .then((usuarios) => {
+            listaUsuarios.replaceChildren();
+
+            for (const usuario of usuarios) {
+                const li = document.createElement("li");
+                li.textContent = `${usuario.name} (${usuario.address.city})`;
+                listaUsuarios.append(li);
+            }
+        })
+}
 
 /*Carga de datos desde JSON con fetch */
 fetch("datos/entrenamientos.json")
@@ -209,3 +226,4 @@ fetch("datos/entrenamientos.json")
 
 criterio = leerCookie("orden") ?? "ninguno";
 configurarFormulario();
+cargarUsuarios();
